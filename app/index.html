@@ -39,12 +39,14 @@ risk: HIGH</pre>
     <section id="demo" class="panel">
       <div class="section-head"><p class="eyebrow">Live demo</p><h2>Paste a Git diff or load a sample.</h2></div>
       <div class="toolbar">
-        <button data-sample="express">Sample: Express security route</button>
-        <button data-sample="python">Sample: Python SQL bug</button>
-        <button data-sample="react">Sample: React missing tests</button>
-        <button id="analyzeBtn" class="primary">Run review</button>
-        <button id="downloadBtn">Download report</button>
+        <button type="button" id="demoBtn" class="primary">▶ Run instant demo</button>
+        <button type="button" data-sample="express">Sample: Express security route</button>
+        <button type="button" data-sample="python">Sample: Python SQL bug</button>
+        <button type="button" data-sample="react">Sample: React missing tests</button>
+        <button type="button" id="analyzeBtn" class="primary">Run review</button>
+        <button type="button" id="downloadBtn">Download report</button>
       </div>
+      <p class="hint">How to use: click <b>Run instant demo</b>, or paste a git diff below, then click <b>Run review</b>. Results appear on the right and as Markdown below.</p>
       <div class="workspace">
         <textarea id="diffInput" spellcheck="false" placeholder="Paste git diff here..."></textarea>
         <div class="report"><div id="scoreBox" class="score">Waiting for diff</div><div id="findings"></div></div>
