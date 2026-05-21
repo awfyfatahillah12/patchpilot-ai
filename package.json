@@ -1,0 +1,1 @@
+{"scripts":{"serve":"python3 -m http.server 8088 -d app","analyze":"node scripts/analyze-diff.js"},"dependencies":{},"devDependencies":{},"license":"MIT","name":"patchpilot-ai","version":"1.0.0","description":"Autonomous PR review agent for Git diffs"}

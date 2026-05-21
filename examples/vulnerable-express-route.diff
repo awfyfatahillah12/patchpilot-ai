@@ -1,0 +1,12 @@
+diff --git a/routes/admin.js b/routes/admin.js
++app.get('/admin/users', async (req, res) => {
++  const role = req.query.role;
++  const users = await db.query("SELECT * FROM users WHERE role = '" + role + "'");
++  res.json(users);
++});
++
++app.post('/admin/reset-password', async (req, res) => {
++  const { userId } = req.body;
++  await db.query('UPDATE users SET password = "changeme" WHERE id = ' + userId);
++  res.send('ok');
++});

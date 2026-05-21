@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PatchPilot AI — Autonomous PR Review Agent</title>
+  <meta name="description" content="PatchPilot AI analyzes Git diffs and generates structured PR review reports with security, bug, performance, and test recommendations." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <nav><div class="brand">PatchPilot <span>AI</span></div><a href="#demo">Try demo</a><a href="#architecture">Architecture</a><a href="#mimo">MiMo plan</a></nav>
+    <section class="hero-grid">
+      <div>
+        <p class="eyebrow">Autonomous PR Review Agent</p>
+        <h1>Turn raw Git diffs into senior-engineer code reviews.</h1>
+        <p class="lead">PatchPilot parses changed files, classifies risks, explains impact, proposes safer patches, recommends tests, and exports a GitHub-ready review report.</p>
+        <div class="cta"><a class="btn primary" href="#demo">Analyze a diff</a><a class="btn" href="#mimo">Why MiMo fits</a></div>
+      </div>
+      <div class="terminal">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <pre id="heroLog">$ patchpilot analyze pr.diff
+✓ parsed 3 files
+✓ detected 7 review findings
+✓ generated markdown review
+risk: HIGH</pre>
+      </div>
+    </section>
+  </header>
+
+  <main>
+    <section class="cards">
+      <article><b>Security</b><p>Detect unsafe SQL, hardcoded secrets, shell execution, missing auth checks.</p></article>
+      <article><b>Bug risk</b><p>Find missing null checks, unhandled errors, fragile conditions, unsafe parsing.</p></article>
+      <article><b>Testing</b><p>Recommend unit and integration tests based on changed behavior.</p></article>
+      <article><b>MiMo-ready</b><p>Designed for MiMo reasoning over code context, patch explanation, and summaries.</p></article>
+    </section>
+
+    <section id="demo" class="panel">
+      <div class="section-head"><p class="eyebrow">Live demo</p><h2>Paste a Git diff or load a sample.</h2></div>
+      <div class="toolbar">
+        <button data-sample="express">Sample: Express security route</button>
+        <button data-sample="python">Sample: Python SQL bug</button>
+        <button data-sample="react">Sample: React missing tests</button>
+        <button id="analyzeBtn" class="primary">Run review</button>
+        <button id="downloadBtn">Download report</button>
+      </div>
+      <div class="workspace">
+        <textarea id="diffInput" spellcheck="false" placeholder="Paste git diff here..."></textarea>
+        <div class="report"><div id="scoreBox" class="score">Waiting for diff</div><div id="findings"></div></div>
+      </div>
+      <h3>Markdown report</h3>
+      <pre id="markdownReport" class="markdown">Run the analyzer to generate a GitHub-ready PR review.</pre>
+    </section>
+
+    <section id="architecture" class="panel split">
+      <div><p class="eyebrow">Agentic workflow</p><h2>Reasoning pipeline</h2><p>PatchPilot is structured like an autonomous reviewer: parse, detect, reason, patch, test, report.</p></div>
+      <ol class="steps">
+        <li><b>Diff parser</b><span>Extract files, added lines, and changed contexts.</span></li>
+        <li><b>Risk detector</b><span>Apply deterministic rules for known dangerous patterns.</span></li>
+        <li><b>Reasoning layer</b><span>MiMo can explain impact and reduce false positives.</span></li>
+        <li><b>Patch planner</b><span>Generate suggested fixes and safer alternatives.</span></li>
+        <li><b>Validation planner</b><span>Recommend tests and verification commands.</span></li>
+      </ol>
+    </section>
+
+    <section id="mimo" class="panel">
+      <p class="eyebrow">Xiaomi MiMo integration</p>
+      <h2>MiMo is the planned reasoning engine.</h2>
+      <p>Current demo is local and deterministic. With MiMo API credits, PatchPilot will send normalized diff context plus detector findings to MiMo for deeper review comments, patch explanations, Indonesian/English summaries, and model evaluation against Claude, GPT, and DeepSeek.</p>
+      <pre class="markdown">Diff Parser → Risk Detector → MiMo Reasoning Prompt → Review Comments → Markdown Export</pre>
+    </section>
+  </main>
+
+  <footer>PatchPilot AI · Autonomous code review agent · Built for AI-driven developer workflows</footer>
+  <script src="app.js"></script>
+</body>
+</html>

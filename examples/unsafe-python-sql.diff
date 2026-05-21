@@ -1,0 +1,11 @@
+diff --git a/app/search.py b/app/search.py
++def search_users(conn, q):
++    sql = "select id,email,name from users where email like '%" + q + "%'"
++    return conn.execute(sql).fetchall()
++
++def export_report(path):
++    import os
++    os.system('cat ' + path)
++    return True
++
++API_KEY = "sk-live-123456789"
