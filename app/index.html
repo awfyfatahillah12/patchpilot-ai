@@ -46,7 +46,11 @@ risk: HIGH</pre>
         <button type="button" id="analyzeBtn" class="primary">Run review</button>
         <button type="button" id="downloadBtn">Download report</button>
       </div>
-      <p class="hint">How to use: click <b>Run instant demo</b>, or paste a git diff below, then click <b>Run review</b>. Results appear on the right and as Markdown below.</p>
+      <p class="hint">How to use: click <b>Run instant demo</b>, paste a git diff, or paste a public GitHub PR URL. Results appear on the right and as Markdown below.</p>
+      <div class="urlbar">
+        <input id="prUrl" placeholder="Paste GitHub PR URL, e.g. https://github.com/owner/repo/pull/123" />
+        <button type="button" id="fetchPrBtn">Fetch PR diff + review</button>
+      </div>
       <div class="workspace">
         <textarea id="diffInput" spellcheck="false" placeholder="Paste git diff here..."></textarea>
         <div class="report"><div id="scoreBox" class="score">Waiting for diff</div><div id="findings"></div></div>

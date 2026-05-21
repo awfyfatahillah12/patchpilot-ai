@@ -47,6 +47,22 @@ async function askAI(diff, findings){
   return data.choices?.[0]?.message?.content || null;
 }
 function json(res, code, data){res.writeHead(code, {'content-type':'application/json','access-control-allow-origin':'*'}); res.end(JSON.stringify(data,null,2));}
+function normalizeGithubDiffUrl(input){
+  const u = new URL(String(input||''));
+  if(!['github.com','www.github.com'].includes(u.hostname)) throw new Error('Only github.com URLs are supported');
+  let pathname = u.pathname;
+  if(pathname.includes('/pull/') && !pathname.endsWith('.diff')) pathname += '.diff';
+  if(!pathname.endsWith('.diff') && !pathname.endsWith('.patch')) throw new Error('Use a GitHub PR URL, .diff URL, or .patch URL');
+  return `https://github.com${pathname}`;
+}
+async function fetchGithubDiff(input){
+  const url = normalizeGithubDiffUrl(input);
+  const resp = await fetch(url, {headers:{'user-agent':'PatchPilotAI/1.1'}});
+  if(!resp.ok) throw new Error(`GitHub HTTP ${resp.status}`);
+  const text = await resp.text();
+  if(text.length > 250000) throw new Error('Diff too large for demo limit');
+  return {url, diff:text};
+}
 function serveStatic(req,res){
   const root = path.join(__dirname,'..','app');
   const urlPath = decodeURIComponent(new URL(req.url,'http://x').pathname.replace(/^\/patchpilot-ai\/?/,'')) || 'index.html';
@@ -57,8 +73,11 @@ function serveStatic(req,res){
 const server=http.createServer(async (req,res)=>{
   if(req.method==='OPTIONS'){res.writeHead(204,{'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type'});return res.end()}
   if(req.url.startsWith('/api/health')) return json(res,200,{ok:true,provider:AI_PROVIDER,ai_ready:!!(AI_BASE_URL&&AI_API_KEY),model:AI_MODEL});
+  if(req.method==='POST' && req.url.startsWith('/api/fetch-diff')){
+    let body=''; req.on('data',c=>body+=c); req.on('end',async()=>{ try{ const payload=JSON.parse(body||'{}'); const out=await fetchGithubDiff(payload.url); json(res,200,{ok:true,...out}); } catch(e){ json(res,400,{ok:false,error:e.message}) } }); return;
+  }
   if(req.method==='POST' && req.url.startsWith('/api/analyze')){
-    let body=''; req.on('data',c=>body+=c); req.on('end',async()=>{ try{ const payload=JSON.parse(body||'{}'); const diff=String(payload.diff||''); const findings=analyzeRules(diff); let aiSummary=null, aiError=null; try{aiSummary=await askAI(diff, findings)}catch(e){aiError=e.message} const markdown=makeMarkdown(findings, aiSummary); json(res,200,{ok:true,provider:AI_PROVIDER,ai_used:!!aiSummary,ai_error:aiError,findings,markdown}); } catch(e){ json(res,400,{ok:false,error:e.message}) } }); return;
+    let body=''; req.on('data',c=>body+=c); req.on('end',async()=>{ try{ const payload=JSON.parse(body||'{}'); let diff=String(payload.diff||''); let source_url=null; if(!diff && payload.url){ const fetched=await fetchGithubDiff(payload.url); diff=fetched.diff; source_url=fetched.url; } const findings=analyzeRules(diff); let aiSummary=null, aiError=null; try{aiSummary=await askAI(diff, findings)}catch(e){aiError=e.message} const markdown=makeMarkdown(findings, aiSummary); json(res,200,{ok:true,provider:AI_PROVIDER,ai_used:!!aiSummary,ai_error:aiError,source_url,findings,markdown}); } catch(e){ json(res,400,{ok:false,error:e.message}) } }); return;
   }
   serveStatic(req,res);
 });
